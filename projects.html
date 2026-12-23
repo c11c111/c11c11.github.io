@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>科研项目 · 陈晋钦</title>
-<meta name="description" content="陈晋钦的科研项目经历：模型水印、YOLO 视觉系统、多智能体 RAG、侨批数字化与三级大创。">
+<meta name="description" content="陈晋钦的科研项目经历：模型水印、YOLO 视觉系统、多智能体 RAG、侨批数字化、三级大创与轻量化大模型训练。">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -209,6 +209,46 @@
           <div><b>省级项目</b><span>负责竞赛组织与管理统筹，协调团队推进项目落地</span></div>
           <div><b>校级项目</b><span>独立完成前端界面设计与开发，搭建项目交互页面</span></div>
         </div>
+      </div>
+    </article>
+  </div>
+</section>
+
+<!-- PROJECT 06 · MiniMind 8GB 轻量化训练 -->
+<section class="section section-alt">
+  <div class="container">
+    <article class="project-detail reveal">
+      <div class="pd-head">
+        <span class="project-index">/ 06 — 2026.09 — 2026.11 · 大模型训练与对齐 · 开源项目</span>
+        <h2>基于 MiniMind 的轻量级大语言模型全流程训练与强化对齐方案</h2>
+        <div class="pd-meta"><span class="tag gold">单卡 RTX 4060 Laptop 8GB</span><span class="tag">PyTorch</span><span class="tag">LoRA</span><span class="tag">DPO</span><span class="tag">GRPO / CISPO</span><span class="tag">Streamlit</span></div>
+      </div>
+
+      <div class="pd-block">
+        <h4><span>研究背景</span></h4>
+        <p>官方 MiniMind 教程默认基于 <strong>RTX 3090 24GB</strong> 显卡，而消费级笔记本显卡仅有 8GB 显存、且常受 Windows 页面文件与依赖版本冲突限制。本项目在不修改模型结构、不缩减训练数据的前提下，验证 64M 参数 Decoder-Only 语言模型全链路在 8GB 单卡上的可复现性，并量化各阶段对齐算法带来的真实收益。</p>
+      </div>
+
+      <div class="pd-block">
+        <h4><span>方案设计</span></h4>
+        <p>模型集成 <strong>RMSNorm 前置归一化、RoPE 旋转位置编码、GQA 分组查询注意力、SwiGLU 激活与 YaRN 长文本外推</strong>，词表 6400；训练链路依次为预训练 → SFT（监督微调）→ LoRA（低秩适配）→ DPO（直接偏好优化）→ GRPO/CISPO（分组相对策略优化，以规则奖励 + 1.8B 奖励模型打分，组内相对优势替代价值网络），最终经 Transformers 格式转换部署 Streamlit 网页对话。</p>
+        <div class="pd-steps">
+          <div class="pd-step"><span class="n">1</span><div><b>受限硬件适配</b><p>将 DataLoader 的 <span class="mono">num_workers</span> 设为 0 解决 Windows 页面文件溢出（WinError 1455），启用 <span class="mono">expandable_segments</span> 回收显存碎片，并将 <span class="mono">num_generations</span> 从 4 降至 2 以保住 <span class="mono">max_gen_len=512</span> 的完整回答能力。</p></div></div>
+          <div class="pd-step"><span class="n">2</span><div><b>全链路训练与评估</b><p>逐阶段记录真实 loss / reward、权重体积与生成结果，以同题 A/B 对比（LoRA 身份改写、DPO 完整度、GRPO vs SFT）分离各算法的实际贡献。</p></div></div>
+          <div class="pd-step"><span class="n">3</span><div><b>工程沉淀</b><p>整理 5 大类 16 个真实排错案例与 8GB 专用命令速查，开源可复现仓库与原理剖析文档。</p></div></div>
+        </div>
+      </div>
+
+      <div class="pd-block">
+        <h4><span>个人核心贡献</span></h4>
+        <p>独立负责<strong>依赖治理与环境适配</strong>（transformers 版本冲突、pip 源污染、缺失源码补齐）、<strong>五阶段训练调优</strong>、<strong>8GB 显存分级优化方案</strong>（碎片整理 / 采样数降级 / 断点续传）以及<strong>三轮 A/B 对比实验设计与效果归因</strong>；完成 3.4GB 奖励模型分块断点续传下载与网页对话服务部署。</p>
+      </div>
+
+      <div class="pd-block">
+        <h4><span>实验结果与认知</span></h4>
+        <p>预训练 158,780 步 loss 收敛至 <strong>1.7651</strong>，SFT 226,430 步 loss 至 <strong>1.7540</strong>；LoRA 仅训练 <strong>0.393M</strong> 参数（占全量 0.6%）即完成身份改写，loss 2.10 → 1.35；DPO loss 降至 <strong>0.528</strong>；GRPO 19,502 步 reward 由 <strong>-3.48 上升至 +2.38</strong>。A/B 对比显示 SFT 版诗歌出现上百次重复退化，GRPO 版可正常收尾，验证了 RLHF 主要塑造"怎么写"的行为格式，而非注入新知识或推理能力。</p>
+        <div class="result-box">预训练 / SFT loss <b>1.7651 / 1.7540</b> ｜ LoRA <b>0.393M</b>（0.6%）｜ GRPO reward <b>-3.48 → +2.38</b> ｜ 单卡 8GB 全流程跑通</div>
+        <div style="margin-top:1.6rem"><a href="https://github.com/c11c111/minimind-8gb-rtx4060" target="_blank" rel="noopener" class="btn btn-line">查看 GitHub 开源项目 ↗</a></div>
       </div>
     </article>
   </div>
